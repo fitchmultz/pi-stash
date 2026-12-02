@@ -416,57 +416,6 @@ type EnqueueInteraction = (
   operation: (interaction: AbortController) => Promise<void>,
 ) => Promise<void>;
 
-function registerShortcutsAndCommands(
-  pi: ExtensionAPI,
-  enqueue: Enqueue,
-  enqueueInteraction: EnqueueInteraction,
-): void {
-  const shortcuts = resolveShortcuts();
-
-  if (shortcuts.stash !== false) {
-    pi.registerShortcut(shortcuts.stash, {
-      description: "Stash the current draft and clear the editor",
-      handler: (ctx) => enqueue(() => stashEditor(ctx)),
-    });
-  }
-
-  if (shortcuts.restore !== false) {
-    pi.registerShortcut(shortcuts.restore, {
-      description: "Restore the latest stashed draft, or pick from multiple drafts",
-      handler: (ctx) => enqueueInteraction((interaction) => restoreLatestOrPick(ctx, interaction)),
-    });
-  }
-
-  pi.registerCommand("stash", {
-    description: "Stash the current editor draft, or stash the provided text",
-    handler: (args, ctx) =>
-      enqueue(() => {
-        if (args.length === 0) {
-          stashEditor(ctx);
-          return;
-        }
-        if (isBlankDraft(args)) {
-          notify(ctx, "Nothing to stash", "warning");
-          return;
-        }
-        try {
-          stashDraft(ctx, args);
-        } catch (error) {
-          if (ctx.hasUI && isBlankDraft(ctx.ui.getEditorText())) {
-            ctx.ui.setEditorText(args);
-          }
-          throw error;
-        }
-      }),
-  });
-
-  pi.registerCommand("stash-list", {
-    description: "Browse stashed drafts, restore one, delete one, or clear all",
-    handler: (_args, ctx) =>
-      enqueueInteraction((interaction) => manageDrafts(ctx, interaction, "list")),
-  });
-}
-
 export default function piStash(pi: ExtensionAPI): void {
   let generation = 0;
   let pendingInteraction: AbortController | undefined;
@@ -522,5 +471,48 @@ export default function piStash(pi: ExtensionAPI): void {
     updateStatus(ctx, loadDrafts(ctx.cwd));
   });
 
-  registerShortcutsAndCommands(pi, enqueue, enqueueInteraction);
+  const shortcuts = resolveShortcuts();
+
+  if (shortcuts.stash !== false) {
+    pi.registerShortcut(shortcuts.stash, {
+      description: "Stash the current draft and clear the editor",
+      handler: (ctx) => enqueue(() => stashEditor(ctx)),
+    });
+  }
+
+  if (shortcuts.restore !== false) {
+    pi.registerShortcut(shortcuts.restore, {
+      description: "Restore the latest stashed draft, or pick from multiple drafts",
+      handler: (ctx) => enqueueInteraction((interaction) => restoreLatestOrPick(ctx, interaction)),
+    });
+  }
+
+  pi.registerCommand("stash", {
+    description: "Stash the current editor draft, or stash the provided text",
+    handler: (args, ctx) =>
+      enqueue(() => {
+        if (args.length === 0) {
+          stashEditor(ctx);
+          return;
+        }
+        if (isBlankDraft(args)) {
+          notify(ctx, "Nothing to stash", "warning");
+          return;
+        }
+        try {
+          stashDraft(ctx, args);
+        } catch (error) {
+          if (ctx.hasUI && isBlankDraft(ctx.ui.getEditorText())) {
+            ctx.ui.setEditorText(args);
+          }
+          throw error;
+        }
+      }),
+  });
+
+  pi.registerCommand("stash-list", {
+    description: "Browse stashed drafts, restore one, delete one, or clear all",
+    handler: (_args, ctx) =>
+      enqueueInteraction((interaction) => manageDrafts(ctx, interaction, "list")),
+  });
 }

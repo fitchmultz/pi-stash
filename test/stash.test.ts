@@ -21,7 +21,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test as nodeTest, after as nodeAfter } from "node:test";
+import { after, test as nodeTest } from "node:test";
 
 import { initTheme, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import piStash from "../extensions/stash.ts";
@@ -37,7 +37,7 @@ type Signal = PromiseWithResolvers<void>;
 
 const agentDir = mkdtempSync(join(tmpdir(), "pi-stash-agent-"));
 process.env.PI_CODING_AGENT_DIR = agentDir;
-nodeAfter(() => {
+after(() => {
   rmSync(agentDir, { recursive: true, force: true });
 });
 

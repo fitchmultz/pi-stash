@@ -2,27 +2,23 @@
   "name": "@fitchmultz/pi-stash",
   "version": "0.4.12",
   "description": "A pi extension for stashing draft messages and restoring them later.",
-  "type": "module",
-  "author": "Mitch Fultz (https://github.com/fitchmultz)",
-  "license": "MIT",
   "keywords": [
-    "pi-package",
+    "draft",
+    "extension",
     "pi",
     "pi-extension",
-    "extension",
-    "stash",
-    "draft"
+    "pi-package",
+    "stash"
   ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/fitchmultz/pi-stash.git"
-  },
+  "homepage": "https://github.com/fitchmultz/pi-stash#readme",
   "bugs": {
     "url": "https://github.com/fitchmultz/pi-stash/issues"
   },
-  "homepage": "https://github.com/fitchmultz/pi-stash#readme",
-  "engines": {
-    "node": ">=24.22.3 <25 || >=26.13.1"
+  "license": "MIT",
+  "author": "Mitch Fultz (https://github.com/fitchmultz)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fitchmultz/pi-stash.git"
   },
   "files": [
     "extensions",
@@ -30,13 +26,9 @@
     "CHANGELOG.md",
     "LICENSE"
   ],
+  "type": "module",
   "publishConfig": {
     "access": "public"
-  },
-  "pi": {
-    "extensions": [
-      "./extensions/stash.ts"
-    ]
   },
   "scripts": {
     "test": "node --test test/*.test.ts",
@@ -47,11 +39,20 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "coverage": "node scripts/check-coverage.mjs",
-    "policy": "node scripts/check-policy.mjs",
     "check": "node scripts/check.mjs",
     "smoke": "node scripts/smoke-package-load.mjs",
     "check:compat": "node scripts/check.mjs --smoke",
     "prepublishOnly": "npm run check:compat"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-tui": "1.7.0",
+    "@oxlint/plugins": "1.96.0",
+    "@types/node": "24.19.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tsrs": "7.1.0-beta.tsrs8",
+    "typescript": "7.0.2"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
@@ -65,14 +66,13 @@
       "optional": true
     }
   },
-  "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.7.0",
-    "@earendil-works/pi-tui": "1.7.0",
-    "@types/node": "24.19.1",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
-    "tsrs": "7.1.0-beta.tsrs2",
-    "typescript": "7.0.2"
+  "engines": {
+    "node": ">=24.22.3 <25 || >=26.13.1"
   },
-  "packageManager": "npm@12.2.0"
+  "packageManager": "npm@12.2.0",
+  "pi": {
+    "extensions": [
+      "./extensions/stash.ts"
+    ]
+  }
 }

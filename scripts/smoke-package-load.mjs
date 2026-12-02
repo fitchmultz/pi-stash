@@ -212,61 +212,58 @@ try {
   const concurrentDrafts = Array.from({ length: 8 }, (_, index) => `native-window-${index}`);
   const saves = await Promise.allSettled(
     concurrentDrafts.map((draft) => {
-      // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- QX-005: tsc requires this JSDoc hint so resolve() stays callable without arguments (TS2810); oxlint 1.94/tsrs 7.1.0-beta.tsrs2 meanwhile considers the same assertion redundant.
-      return /** @type {Promise<void>} */ (
-        new Promise((settle, reject) => {
-          const child = spawn(pi, useBinOverride ? args : [cli, ...args], {
-            cwd: home,
-            timeout: 20_000,
-            env: {
-              HOME: home,
-              PATH: process.env.PATH ?? "",
-              TMPDIR: join(home, "tmp"),
-              PI_CODING_AGENT_DIR: agentDir,
-              PI_OFFLINE: "1",
-              PI_TELEMETRY: "0",
-              PI_SKIP_VERSION_CHECK: "1",
-            },
-          });
-          /** @param {string} data */
-          const collectStdout = (data) => {
-            stdoutText += data;
-          };
-          /** @param {string} data */
-          const collectStderr = (data) => {
-            stderrText += data;
-          };
-          let stdoutText = "";
-          let stderrText = "";
-          child.stdout.setEncoding("utf8").on("data", collectStdout);
-          child.stderr.setEncoding("utf8").on("data", collectStderr);
-          child.on("error", reject);
-          child.on("close", (code) => {
-            try {
-              assert.equal(code, 0, stderrText);
-              const childEvents = stdoutText.trim().split("\n").map(parseEventLine);
-              assert.deepEqual(
-                childEvents
-                  .filter((event) => event.type === "response")
-                  .map((event) => [event.id, event.success]),
-                [[draft, true]],
-              );
-              assert.ok(
-                !childEvents.some(
-                  (event) => event.type === "agent_start" || event.type === "extension_error",
-                ),
-                stdoutText,
-              );
-              settle();
-            } catch (error) {
-              reject(error);
-            }
-          });
-          child.stdin.end(
-            `${JSON.stringify({ id: draft, type: "prompt", message: `/stash ${draft}` })}\n`,
-          );
-        })
-      );
+      return new Promise((settle, reject) => {
+        const child = spawn(pi, useBinOverride ? args : [cli, ...args], {
+          cwd: home,
+          timeout: 20_000,
+          env: {
+            HOME: home,
+            PATH: process.env.PATH ?? "",
+            TMPDIR: join(home, "tmp"),
+            PI_CODING_AGENT_DIR: agentDir,
+            PI_OFFLINE: "1",
+            PI_TELEMETRY: "0",
+            PI_SKIP_VERSION_CHECK: "1",
+          },
+        });
+        /** @param {string} data */
+        const collectStdout = (data) => {
+          stdoutText += data;
+        };
+        /** @param {string} data */
+        const collectStderr = (data) => {
+          stderrText += data;
+        };
+        let stdoutText = "";
+        let stderrText = "";
+        child.stdout.setEncoding("utf8").on("data", collectStdout);
+        child.stderr.setEncoding("utf8").on("data", collectStderr);
+        child.on("error", reject);
+        child.on("close", (code) => {
+          try {
+            assert.equal(code, 0, stderrText);
+            const childEvents = stdoutText.trim().split("\n").map(parseEventLine);
+            assert.deepEqual(
+              childEvents
+                .filter((event) => event.type === "response")
+                .map((event) => [event.id, event.success]),
+              [[draft, true]],
+            );
+            assert.ok(
+              !childEvents.some(
+                (event) => event.type === "agent_start" || event.type === "extension_error",
+              ),
+              stdoutText,
+            );
+            settle(undefined);
+          } catch (error) {
+            reject(error);
+          }
+        });
+        child.stdin.end(
+          `${JSON.stringify({ id: draft, type: "prompt", message: `/stash ${draft}` })}\n`,
+        );
+      });
     }),
   );
   assert.ok(saves.every((save) => save.status === "fulfilled"));
