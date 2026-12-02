@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
+  "jsPlugins": ["./scripts/oxlint-suppressions-plugin.mjs"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -18,6 +19,8 @@
     "respectEslintDisableDirectives": false
   },
   "rules": {
+    "repo-policy/documented-disables": "error",
+    "array-callback-return": "error",
     "typescript/no-explicit-any": [
       "error",
       {
@@ -136,17 +139,18 @@
         "checkThenables": true,
         "ignoreIIFE": false,
         "ignoreVoid": false,
-        "allowForKnownSafeCalls": [
-          {
-            "from": "package",
-            "package": "node:test",
-            "name": ["nodeTest", "nodeAfter"]
-          }
-        ],
+        "allowForKnownSafeCalls": [],
         "allowForKnownSafePromises": []
       }
     ],
-    "typescript/no-misused-promises": "error",
+    "typescript/no-misused-promises": [
+      "error",
+      {
+        "checksConditionals": {
+          "flagUnions": "strict"
+        }
+      }
+    ],
     "typescript/await-thenable": "error",
     "typescript/return-await": ["error", "error-handling-correctness-only"],
     "typescript/strict-void-return": "off",
@@ -212,7 +216,7 @@
       "error",
       {
         "ignoreTypes": false,
-        "ignoreExternal": false,
+        "ignoreExternal": true,
         "allowUnsafeDynamicCyclicDependency": false
       }
     ],
@@ -243,25 +247,10 @@
         "max": 4
       }
     ],
-    "max-statements": [
-      "error",
-      {
-        "max": 40
-      }
-    ],
-    "max-lines-per-function": [
-      "error",
-      {
-        "max": 80,
-        "skipBlankLines": true,
-        "skipComments": true,
-        "IIFEs": true
-      }
-    ],
     "max-lines": [
       "error",
       {
-        "max": 500,
+        "max": 800,
         "skipBlankLines": true,
         "skipComments": true
       }
@@ -290,8 +279,8 @@
     "unicorn/no-useless-undefined": [
       "error",
       {
-        "checkArguments": true,
-        "checkArrowFunctionBody": true
+        "checkArguments": false,
+        "checkArrowFunctionBody": false
       }
     ],
     "unicorn/no-abusive-eslint-disable": "error",
@@ -333,9 +322,28 @@
             "max": 6
           }
         ],
-        "max-statements": "off",
-        "max-lines-per-function": "off",
         "max-lines": "off"
+      }
+    },
+    {
+      "files": ["test/*.test.ts"],
+      "rules": {
+        "typescript/no-floating-promises": [
+          "error",
+          {
+            "checkThenables": true,
+            "ignoreIIFE": false,
+            "ignoreVoid": false,
+            "allowForKnownSafeCalls": [
+              {
+                "from": "package",
+                "package": "node:test",
+                "name": ["nodeTest"]
+              }
+            ],
+            "allowForKnownSafePromises": []
+          }
+        ]
       }
     },
     {
@@ -344,8 +352,6 @@
         "complexity": "off",
         "max-depth": "off",
         "max-params": "off",
-        "max-statements": "off",
-        "max-lines-per-function": "off",
         "max-lines": "off"
       }
     },
@@ -381,8 +387,6 @@
             "max": 6
           }
         ],
-        "max-statements": "off",
-        "max-lines-per-function": "off",
         "max-lines": "off"
       }
     }

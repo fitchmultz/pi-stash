@@ -28,6 +28,10 @@ function currentContext(holder: { current?: ExtensionCommandContext }): Extensio
   return current;
 }
 
+async function stopMode(mode: { stop: () => void | Promise<void> }): Promise<void> {
+  await mode.stop();
+}
+
 class MemoryTerminal implements Terminal {
   columns = 100;
   rows = 30;
@@ -156,7 +160,7 @@ nodeTest(
       const internals = hostInternals(mode);
       cleanup = async () => {
         try {
-          mode.stop();
+          await stopMode(mode);
         } finally {
           await runtime.dispose();
         }

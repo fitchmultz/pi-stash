@@ -10,12 +10,12 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test as nodeTest, after as nodeAfter } from "node:test";
+import { after, test as nodeTest } from "node:test";
 
 import { DEFAULT_SHORTCUTS, resolveShortcuts } from "../extensions/stash.ts";
 
 const roots: string[] = [];
-nodeAfter(() => {
+after(() => {
   for (const root of roots) {
     rmSync(root, { recursive: true, force: true });
   }

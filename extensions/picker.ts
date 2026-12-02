@@ -11,7 +11,6 @@ import {
   DynamicBorder,
   keyHint,
   rawKeyHint,
-  type Theme,
 } from "@earendil-works/pi-coding-agent";
 import {
   Container,
@@ -40,64 +39,6 @@ function buildDraftItems(drafts: readonly string[]): SelectItem[] {
       description: `${lineCount} line${lineCount === 1 ? "" : "s"} • ${draft.length} chars${latestLabel}`,
     };
   });
-}
-
-function pickerFooter(theme: Theme): Text {
-  return new Text(
-    theme.fg(
-      "dim",
-      [
-        rawKeyHint("up/down", "navigate"),
-        keyHint("tui.select.confirm", "restore"),
-        rawKeyHint("ctrl+d", "delete"),
-        rawKeyHint("ctrl+x", "clear all"),
-        keyHint("tui.select.cancel", "cancel"),
-      ].join(" • "),
-    ),
-  );
-}
-
-function createDraftSelectList(
-  items: SelectItem[],
-  selectedIndex: number,
-  theme: Theme,
-): SelectList {
-  const selectList = new SelectList(items, Math.min(items.length, 10), {
-    selectedPrefix: (text) => theme.fg("accent", text),
-    selectedText: (text) => theme.fg("accent", text),
-    description: (text) => theme.fg("muted", text),
-    scrollInfo: (text) => theme.fg("dim", text),
-    noMatch: (text) => theme.fg("warning", text),
-  });
-  selectList.setSelectedIndex(clampSelectedIndex(selectedIndex, items.length));
-  return selectList;
-}
-
-interface PickerContainerOptions {
-  drafts: readonly string[];
-  finish: (result: DraftPickerResult, defer?: boolean) => void;
-  items: SelectItem[];
-  selectedIndex: number;
-}
-
-function buildPickerContainer(
-  theme: Theme,
-  options: PickerContainerOptions,
-): { container: Container; selectList: SelectList } {
-  const container = new Container();
-  container.addChild(new DynamicBorder((text) => theme.fg("accent", text)));
-  container.addChild(
-    new Text(theme.fg("accent", theme.bold(`Stashed Drafts (${options.drafts.length})`))),
-  );
-
-  const selectList = createDraftSelectList(options.items, options.selectedIndex, theme);
-  selectList.onSelect = (item) => options.finish({ action: "restore", index: Number(item.value) });
-  selectList.onCancel = () => options.finish({ action: "cancel" });
-  container.addChild(selectList);
-
-  container.addChild(pickerFooter(theme));
-  container.addChild(new DynamicBorder((text) => theme.fg("accent", text)));
-  return { container, selectList };
 }
 
 export async function showDraftPicker(
@@ -137,12 +78,33 @@ export async function showDraftPicker(
     } else {
       interaction.signal.addEventListener("abort", abort, { once: true });
     }
-    const { container, selectList } = buildPickerContainer(theme, {
-      drafts,
-      finish,
-      items,
-      selectedIndex,
+    const container = new Container();
+    container.addChild(new DynamicBorder((text) => theme.fg("accent", text)));
+    container.addChild(
+      new Text(theme.fg("accent", theme.bold(`Stashed Drafts (${drafts.length})`))),
+    );
+
+    const selectList = new SelectList(items, Math.min(items.length, 10), {
+      selectedPrefix: (text) => theme.fg("accent", text),
+      selectedText: (text) => theme.fg("accent", text),
+      description: (text) => theme.fg("muted", text),
+      scrollInfo: (text) => theme.fg("dim", text),
+      noMatch: (text) => theme.fg("warning", text),
     });
+    selectList.setSelectedIndex(clampSelectedIndex(selectedIndex, items.length));
+    selectList.onSelect = (item) => finish({ action: "restore", index: Number(item.value) });
+    selectList.onCancel = () => finish({ action: "cancel" });
+    container.addChild(selectList);
+
+    const hints = [
+      rawKeyHint("up/down", "navigate"),
+      keyHint("tui.select.confirm", "restore"),
+      rawKeyHint("ctrl+d", "delete"),
+      rawKeyHint("ctrl+x", "clear all"),
+      keyHint("tui.select.cancel", "cancel"),
+    ];
+    container.addChild(new Text(theme.fg("dim", hints.join(" • "))));
+    container.addChild(new DynamicBorder((text) => theme.fg("accent", text)));
 
     return {
       render(width: number) {

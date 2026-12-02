@@ -2,8 +2,8 @@
 
 ## Code quality standard
 
-- Follow the [Strict Oxlint/Oxfmt Engineering Standard](docs/standards/Strict-Oxlint-Oxfmt-Engineering-Guide-v5.1.2.md). `npm run check` is the normal acceptance command; it aggregates format, lint, typecheck, coverage, policy, test, and packaging with an aggregate exit status.
-- Any deviation from the standard's baseline requires a recorded quality exception in that guide copy, with the evidence the standard demands.
+- Follow the [Strict Oxlint and Oxfmt Engineering Standard](https://fitchhub.com/standards/oxlint-oxfmt.md).
+- Run `npm run check` for acceptance. Record adoption details and evidence for quality exceptions in [the repository's Appendix B records](docs/code-quality.md).
 
 ## Dependency maintenance
 
