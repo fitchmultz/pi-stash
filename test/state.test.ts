@@ -47,10 +47,22 @@ nodeTest("pushDraft keeps newest drafts first and enforces the limit", () => {
   assert.equal(next.at(-1), "draft-8");
 });
 
-nodeTest("withoutDraft removes only the newest matching draft", () => {
-  assert.deepEqual(withoutDraft(["same", "other", "same"], "same"), ["other", "same"]);
-  assert.deepEqual(withoutDraft(["other"], "missing"), ["other"]);
-});
+nodeTest(
+  "withoutDraft removes preferredIndex when matched or falls back to the newest match",
+  () => {
+    assert.deepEqual(withoutDraft(["same", "other", "same"], "same"), ["other", "same"]);
+    assert.deepEqual(withoutDraft(["same", "other", "same"], "same", 2), ["same", "other"]);
+    assert.deepEqual(withoutDraft(["fresh", "same", "other", "same"], "same", 2), [
+      "fresh",
+      "other",
+      "same",
+    ]);
+    assert.deepEqual(withoutDraft(["same", "other", "same"], "same", -1), ["other", "same"]);
+    assert.deepEqual(withoutDraft(["same", "other", "same"], "same", 1.5), ["other", "same"]);
+    assert.deepEqual(withoutDraft(["same", "other", "same"], "same", 9), ["other", "same"]);
+    assert.deepEqual(withoutDraft(["other"], "missing"), ["other"]);
+  },
+);
 
 nodeTest("clampSelectedIndex keeps picker selection in bounds", () => {
   assert.equal(clampSelectedIndex(-1, 3), 0);

@@ -57,7 +57,19 @@ export function pushDraft(
   return [draft, ...drafts].slice(0, limit);
 }
 
-export function withoutDraft(drafts: readonly string[], draft: string): string[] {
+export function withoutDraft(
+  drafts: readonly string[],
+  draft: string,
+  preferredIndex?: number,
+): string[] {
+  if (
+    preferredIndex !== undefined &&
+    Number.isInteger(preferredIndex) &&
+    preferredIndex >= 0 &&
+    drafts[preferredIndex] === draft
+  ) {
+    return drafts.toSpliced(preferredIndex, 1);
+  }
   const index = drafts.indexOf(draft);
   return index < 0 ? [...drafts] : drafts.toSpliced(index, 1);
 }
