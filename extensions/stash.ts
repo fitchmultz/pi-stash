@@ -222,6 +222,7 @@ async function restoreDraft(
   ctx: ExtensionContext,
   draft: string,
   interaction: AbortController,
+  preferredIndex?: number,
 ): Promise<void> {
   if (!ctx.hasUI) {
     return;
@@ -247,7 +248,7 @@ async function restoreDraft(
     } else {
       ctx.ui.pasteToEditor(draft);
     }
-    return withoutDraft(current, draft);
+    return withoutDraft(current, draft, preferredIndex);
   });
   notify(ctx, `Restored draft: ${previewDraft(draft)}`, "info");
 }
@@ -334,10 +335,10 @@ async function browseDrafts(
       continue;
     }
     if (result.action === "restore") {
-      return restoreDraft(ctx, draft, interaction);
+      return restoreDraft(ctx, draft, interaction, result.index);
     }
 
-    drafts = updateDrafts(ctx, (current) => withoutDraft(current, draft));
+    drafts = updateDrafts(ctx, (current) => withoutDraft(current, draft, result.index));
     notify(ctx, `Deleted stashed draft: ${previewDraft(draft)}`, "info");
     selectedIndex = result.index;
   }

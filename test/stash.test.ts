@@ -812,3 +812,32 @@ nodeTest(
     assert.deepEqual(storedDrafts(cwd), ["explicit headless draft", "legacy draft"]);
   },
 );
+
+nodeTest(
+  "picker restore and delete remove the selected older duplicate instead of the newest copy",
+  async () => {
+    const restoreCwd = `/project/${randomUUID()}`;
+    await seed(restoreCwd, "dup", "middle", "dup");
+    const restoreHarness = createHarness();
+    const restoreContext = createContext({
+      cwd: restoreCwd,
+      mode: "tui",
+      customResult: { action: "restore", index: 2 },
+    });
+    await requiredCommand(restoreHarness, "stash-list").handler("", restoreContext.ctx);
+    assert.equal(restoreContext.editorText, "dup");
+    assert.deepEqual(storedDrafts(restoreCwd), ["dup", "middle"]);
+
+    const deleteCwd = `/project/${randomUUID()}`;
+    await seed(deleteCwd, "dup", "middle", "dup");
+    const deleteHarness = createHarness();
+    const choices: DraftPickerResult[] = [{ action: "delete", index: 2 }, { action: "cancel" }];
+    const deleteContext = createContext({
+      cwd: deleteCwd,
+      mode: "tui",
+      custom: async () => choices.shift(),
+    });
+    await requiredCommand(deleteHarness, "stash-list").handler("", deleteContext.ctx);
+    assert.deepEqual(storedDrafts(deleteCwd), ["dup", "middle"]);
+  },
+);
