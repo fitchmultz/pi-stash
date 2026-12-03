@@ -261,6 +261,32 @@ function skipJsonComment(source, start) {
 }
 
 /**
+ * Return true when the comma at `start` is followed only by whitespace/comments and `}` or `]`.
+ * @param {string} source
+ * @param {number} start
+ * @returns {boolean}
+ */
+function isTrailingComma(source, start) {
+  let index = start + 1;
+  while (index < source.length) {
+    const char = source.charAt(index);
+    if (char === " " || char === "\t" || char === "\r" || char === "\n") {
+      index += 1;
+      continue;
+    }
+    if (char === "/") {
+      const commentEnd = skipJsonComment(source, index);
+      if (commentEnd >= 0) {
+        index = commentEnd;
+        continue;
+      }
+    }
+    return char === "}" || char === "]";
+  }
+  return false;
+}
+
+/**
  * Strip JSONC line/block comments and trailing commas outside string literals.
  * @param {string} source
  * @returns {string}
@@ -284,10 +310,14 @@ function stripJsonc(source) {
         continue;
       }
     }
+    if (char === "," && isTrailingComma(source, index)) {
+      index += 1;
+      continue;
+    }
     chunks.push(char);
     index += 1;
   }
-  return chunks.join("").replaceAll(/,(\s*[}\]])/gu, "$1");
+  return chunks.join("");
 }
 
 /**

@@ -265,6 +265,12 @@ nodeTest("the policy gate rejects weakened lint, format, compiler, or exception 
   assert.equal(passing.status, 0, passing.stdout + passing.stderr);
 
   const validOxlint = readFileSync(join(dir, ".oxlintrc.json"), "utf8");
+  assert.deepEqual(
+    parseJsonc(
+      '{\n  // keep commas inside strings intact\n  "obj": "x, }", "arr": "y, ]", /* trailing */ }\n',
+    ),
+    { obj: "x, }", arr: "y, ]" },
+  );
   const jsoncOxlint = readJsonRecord(join(dir, ".oxlintrc.json"));
   const overrides = asArray(jsoncOxlint.overrides);
   const firstOverride = asRecord(overrides[0]);
