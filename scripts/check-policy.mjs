@@ -223,6 +223,82 @@ function isRecord(value) {
 }
 
 /**
+ * @param {string} source
+ * @param {number} start
+ * @returns {number}
+ */
+function skipJsonString(source, start) {
+  let index = start + 1;
+  while (index < source.length) {
+    const char = source.charAt(index);
+    if (char === "\\") {
+      index += 2;
+    } else if (char === '"') {
+      return index + 1;
+    } else {
+      index += 1;
+    }
+  }
+  return index;
+}
+
+/**
+ * @param {string} source
+ * @param {number} start
+ * @returns {number}
+ */
+function skipJsonComment(source, start) {
+  const next = source.charAt(start + 1);
+  if (next === "/") {
+    const end = source.indexOf("\n", start + 2);
+    return end < 0 ? source.length : end;
+  }
+  if (next === "*") {
+    const end = source.indexOf("*/", start + 2);
+    return end < 0 ? source.length : end + 2;
+  }
+  return -1;
+}
+
+/**
+ * Strip JSONC line/block comments and trailing commas outside string literals.
+ * @param {string} source
+ * @returns {string}
+ */
+function stripJsonc(source) {
+  /** @type {string[]} */
+  const chunks = [];
+  let index = 0;
+  while (index < source.length) {
+    const char = source.charAt(index);
+    if (char === '"') {
+      const end = skipJsonString(source, index);
+      chunks.push(source.slice(index, end));
+      index = end;
+      continue;
+    }
+    if (char === "/") {
+      const commentEnd = skipJsonComment(source, index);
+      if (commentEnd >= 0) {
+        index = commentEnd;
+        continue;
+      }
+    }
+    chunks.push(char);
+    index += 1;
+  }
+  return chunks.join("").replaceAll(/,(\s*[}\]])/gu, "$1");
+}
+
+/**
+ * @param {string} source
+ * @returns {unknown}
+ */
+export function parseJsonc(source) {
+  return JSON.parse(stripJsonc(source));
+}
+
+/**
  * @param {string} relPath
  * @param {string[]} failures
  * @returns {Record<string, unknown> | null}
@@ -235,7 +311,7 @@ function readJsonObject(relPath, failures) {
   }
   try {
     /** @type {unknown} */
-    const parsed = JSON.parse(readFileSync(fullPath, "utf8"));
+    const parsed = parseJsonc(readFileSync(fullPath, "utf8"));
     if (!isRecord(parsed)) {
       failures.push(`${relPath} must contain a JSON object`);
       return null;
@@ -493,14 +569,16 @@ function classifyOverride(override, index) {
   if (files.length === 0 || !files.every((entry) => typeof entry === "string")) {
     throw new Error(`.oxlintrc.json: override[${index}] must specify string files`);
   }
-  if (files.every((glob) => /^\*\*\/\*\.d\.[cm]?ts$/u.test(glob))) {
+  if (files.every((glob) => /\.d\.[cm]?ts$/u.test(glob))) {
     return "declaration";
   }
   if (files.every((glob) => /\.test-d\./u.test(glob))) {
     return "type-test";
   }
   if (
-    files.every((glob) => /(?:^|\/)(?:\*\.)?(?:test|spec)\.|__tests__|test\/fixtures\//u.test(glob))
+    files.every((glob) =>
+      /(?:^|\/)(?:\*\.)?(?:test|spec)\.|(?:^|\/)(?:test|tests|__tests__)\//u.test(glob),
+    )
   ) {
     return "test";
   }

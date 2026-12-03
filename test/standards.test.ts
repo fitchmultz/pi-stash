@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test as nodeTest } from "node:test";
+import { parseJsonc } from "../scripts/check-policy.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -209,7 +210,7 @@ nodeTest("the coverage gate reports omitted source, tool failures, and nested co
 });
 
 function readJsonRecord(filePath: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"));
+  const parsed: unknown = parseJsonc(readFileSync(filePath, "utf8"));
   assert.ok(typeof parsed === "object" && parsed !== null && !Array.isArray(parsed));
   return Object.fromEntries(Object.entries(parsed));
 }
@@ -217,6 +218,11 @@ function readJsonRecord(filePath: string): Record<string, unknown> {
 function asRecord(value: unknown): Record<string, unknown> {
   assert.ok(typeof value === "object" && value !== null && !Array.isArray(value));
   return Object.fromEntries(Object.entries(value));
+}
+
+function asArray(value: unknown): unknown[] {
+  assert.ok(Array.isArray(value));
+  return Array.from(value);
 }
 
 nodeTest("the policy gate rejects weakened lint, format, compiler, or exception records", (t) => {
@@ -259,6 +265,23 @@ nodeTest("the policy gate rejects weakened lint, format, compiler, or exception 
   assert.equal(passing.status, 0, passing.stdout + passing.stderr);
 
   const validOxlint = readFileSync(join(dir, ".oxlintrc.json"), "utf8");
+  const jsoncOxlint = readJsonRecord(join(dir, ".oxlintrc.json"));
+  const overrides = asArray(jsoncOxlint.overrides);
+  const firstOverride = asRecord(overrides[0]);
+  const firstFiles = asArray(firstOverride.files);
+  jsoncOxlint.overrides = [
+    { ...firstOverride, files: [...firstFiles, "test/helpers/**/*.ts"] },
+    ...overrides.slice(1),
+    { files: ["types/**/*.d.ts"], rules: { "max-lines": "off" } },
+  ];
+  writeFileSync(
+    join(dir, ".oxlintrc.json"),
+    `// JSONC repository lint policy\n${JSON.stringify(jsoncOxlint, null, 2).replace(/\}\s*$/u, ",\n}\n")}`,
+  );
+  const jsoncPass = runPolicy();
+  assert.equal(jsoncPass.status, 0, jsoncPass.stdout + jsoncPass.stderr);
+  writeFileSync(join(dir, ".oxlintrc.json"), validOxlint);
+
   const weakenedOxlint = readJsonRecord(join(dir, ".oxlintrc.json"));
   const oxlintOptions = asRecord(weakenedOxlint.options);
   const oxlintRules = asRecord(weakenedOxlint.rules);
