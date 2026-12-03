@@ -62,12 +62,7 @@ export function withoutDraft(
   draft: string,
   preferredIndex?: number,
 ): string[] {
-  if (
-    preferredIndex !== undefined &&
-    Number.isInteger(preferredIndex) &&
-    preferredIndex >= 0 &&
-    drafts[preferredIndex] === draft
-  ) {
+  if (preferredIndex !== undefined && drafts[preferredIndex] === draft) {
     return drafts.toSpliced(preferredIndex, 1);
   }
   const index = drafts.indexOf(draft);
