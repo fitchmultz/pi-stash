@@ -146,7 +146,6 @@ function run(args, input = "") {
       TMPDIR: join(home, "tmp"),
       PI_CODING_AGENT_DIR: agentDir,
       PI_OFFLINE: "1",
-      PI_TELEMETRY: "0",
       PI_SKIP_VERSION_CHECK: "1",
     },
   });
@@ -222,7 +221,6 @@ try {
             TMPDIR: join(home, "tmp"),
             PI_CODING_AGENT_DIR: agentDir,
             PI_OFFLINE: "1",
-            PI_TELEMETRY: "0",
             PI_SKIP_VERSION_CHECK: "1",
           },
         });
