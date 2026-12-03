@@ -30,10 +30,11 @@ Restart Pi after installing or updating the extension. Pi loads its TypeScript d
 The repository follows the [Strict Oxlint and Oxfmt Engineering Standard](https://fitchhub.com/standards/oxlint-oxfmt.md). See the [adoption and quality-exception records](code-quality.md) for the repository's configuration and source profiles.
 
 ```bash
-npm run check         # aggregate acceptance: format:check + lint + typecheck + coverage + test + pack
+npm run check         # aggregate acceptance: format:check + lint + typecheck + coverage + policy + test + pack
 npm run lint          # oxlint under the strict type-aware configuration
 npm run format        # oxfmt write
 npm run coverage      # compiler, lint, and formatter membership for every maintained file
+npm run policy        # baseline floor and recorded-exception verification for lint, format, and tsconfig
 npm run smoke         # isolated pi install, stash, list, and restart through the real CLI
 npm run check:compat  # check + smoke; used during host qualification
 ```

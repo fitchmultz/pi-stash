@@ -26,6 +26,7 @@ const steps = [
   { name: "lint", command: bin("oxlint"), args: ["--deny-warnings", "."] },
   { name: "typecheck", command: bin("tsc"), args: [] },
   { name: "coverage", command: process.execPath, args: ["scripts/check-coverage.mjs"] },
+  { name: "policy", command: process.execPath, args: ["scripts/check-policy.mjs"] },
   { name: "test", command: process.execPath, args: ["--test", "test/*.test.ts"] },
   { name: "pack", command: "npm", args: ["pack", "--dry-run"] },
 ];
