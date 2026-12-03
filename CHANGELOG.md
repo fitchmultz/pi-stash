@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.4.15 - 2026-12-03
+
+<!-- npm-release:unreleased:start -->
+<!-- npm-release:unreleased:end -->
+
+- refactor: simplify preferredIndex guard in withoutDraft (#79) ([a013580](https://github.com/fitchmultz/pi-stash/commit/a01358027ab5f9b6d4dc183b6ce0dad374ff62c3))
+
+### What's Changed
+
+- refactor: simplify preferredIndex guard in withoutDraft by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/79
+
+**Full Changelog**: https://github.com/fitchmultz/pi-stash/compare/v0.4.14...v0.4.15
+
 ## 0.4.14 - 2026-12-03
 
 <!-- npm-release:unreleased:start -->
