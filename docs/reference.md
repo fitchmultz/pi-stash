@@ -2,6 +2,8 @@
 
 [Back to the README](../README.md)
 
+Use Pi 1.8.0 or later.
+
 ## Shortcut configuration
 
 Create `pi-stash.json` in your Pi agent directory. The default path is `~/.pi/agent/pi-stash.json`. If `PI_CODING_AGENT_DIR` is set, use that directory instead.
