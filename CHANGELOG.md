@@ -4,7 +4,30 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.4.13 - 2026-12-03
+
+<!-- npm-release:unreleased:start -->
+
 - Raise the tested Pi floor to 1.7.0.
+
+<!-- npm-release:unreleased:end -->
+
+- chore(lint): switch from oxlint-tsgolint to tsrs (#67) ([831f76f](https://github.com/fitchmultz/pi-stash/commit/831f76f87088e47f26399265915e8b78b75b8882))
+
+### What's Changed
+
+- chore(lint): switch from oxlint-tsgolint to tsrs by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/67
+- chore: bump Pi floor to 1.6.0 (PEA-222) by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/68
+- ci: refresh the shared automation pin to 1f78bd6 (PEA-225) by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/69
+- ci: pin shared automation to 788061a and wire RELEASE_APP_PRIVATE_KEY by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/70
+- docs(agents): remove stale live-runtime activation hold from AGENTS.md by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/71
+- chore: enforce 2-day npm min-release-age cooldown by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/72
+- chore: raise Pi floor to 1.6.1 (PEA-238) by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/73
+- chore: raise Pi floor to 1.7.0 (PEA-240) by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/74
+- Adopt the Strict Oxlint and Oxfmt Engineering Standard v5.8 (PST-201) by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/75
+- fix(quality): enforce recorded QX exceptions, checked-JS @ts-* ban, whitespace rule splitting, and config policy floor by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/76
+
+**Full Changelog**: https://github.com/fitchmultz/pi-stash/compare/v0.4.12...v0.4.13
 
 ## 0.4.12 - 2026-11-18
 
