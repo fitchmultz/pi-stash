@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.4.14 - 2026-12-03
+
+<!-- npm-release:unreleased:start -->
+<!-- npm-release:unreleased:end -->
+
+- chore: bump Pi floor to 1.8.0 (PEA-241) (#77) ([4dfa450](https://github.com/fitchmultz/pi-stash/commit/4dfa450770ddb8050baaae7aaa5f1d67f302a88c))
+
+### What's Changed
+
+- chore: bump Pi floor to 1.8.0 (PEA-241) by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/77
+- fix: remove selected preferredIndex duplicate in withoutDraft (PST-202) by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/78
+
+**Full Changelog**: https://github.com/fitchmultz/pi-stash/compare/v0.4.13...v0.4.14
+
 ## 0.4.13 - 2026-12-03
 
 <!-- npm-release:unreleased:start -->
