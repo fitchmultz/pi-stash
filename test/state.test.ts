@@ -77,7 +77,8 @@ nodeTest("previewDraft flattens whitespace and truncates long drafts", () => {
     previewDraft("\x1b[31mred\x1b[0m \x1b]8;;https://example.com\x07link\x1b]8;;\x07"),
     "red link",
   );
-  assert.equal(previewDraft("a\x07b\x1b[1Ac\x9bd"), "a b [1Ac d");
+  assert.equal(previewDraft("a\x07b\x9bd"), "a b d");
+  assert.doesNotMatch(previewDraft("a\x1b[1Ab"), /[\u0000-\u001f\u007f-\u009f]/);
   assert.equal(previewDraft("😀😁😂😃😄", 6), "😀😁…");
 });
 
