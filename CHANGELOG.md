@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.4.16 - 2026-12-04
+
+<!-- npm-release:unreleased:start -->
+<!-- npm-release:unreleased:end -->
+
+- Supersedes unpublished 0.4.15 from 039809904bfffd21d05a7a2403f5060745ae2d06. Includes all changes since v0.4.14; the original release records remain unchanged.
+
+- ci: standardize fleet automation refs and Node tooling (#81) ([daf614c](https://github.com/fitchmultz/pi-stash/commit/daf614c435c8b1600356d200c698465e8dec2489))
+
+### What's Changed
+
+- refactor: simplify preferredIndex guard in withoutDraft by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/79
+- Fix previewDraft test for fork ANSI CSI stripping by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/80
+- ci: standardize fleet automation refs and Node tooling by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/81
+
+**Full Changelog**: https://github.com/fitchmultz/pi-stash/compare/v0.4.14...v0.4.16
+
 ## 0.4.15 - 2026-12-03
 
 <!-- npm-release:unreleased:start -->
