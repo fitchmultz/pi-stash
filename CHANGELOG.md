@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.4.17 - 2026-12-04
+
+<!-- npm-release:unreleased:start -->
+<!-- npm-release:unreleased:end -->
+
+- perf: read session branch metadata without hydrating archived images (#82) ([3cdf16d](https://github.com/fitchmultz/pi-stash/commit/3cdf16db929485fc083591a872c5d54861682a12))
+
+### What's Changed
+
+- perf: read session branch metadata without hydrating archived images by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/82
+
+**Full Changelog**: https://github.com/fitchmultz/pi-stash/compare/v0.4.16...v0.4.17
+
 ## 0.4.16 - 2026-12-04
 
 <!-- npm-release:unreleased:start -->
