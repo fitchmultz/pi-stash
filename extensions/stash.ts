@@ -14,6 +14,7 @@ import {
   type ExtensionAPI,
   type ExtensionContext,
   getAgentDir,
+  type SessionEntry,
 } from "@earendil-works/pi-coding-agent";
 import type { KeyId } from "@earendil-works/pi-tui";
 import { showDraftPicker } from "./picker.ts";
@@ -382,9 +383,17 @@ async function restoreLatestOrPick(
   return manageDrafts(ctx, interaction, "restore-latest");
 }
 
+type DeferredBranchManager = {
+  getBranch: (fromId?: string, options?: { images: "defer" }) => SessionEntry[];
+};
+
+function getDeferredBranch(manager: DeferredBranchManager): SessionEntry[] {
+  return manager.getBranch(undefined, { images: "defer" });
+}
+
 function importSessionDrafts(pi: ExtensionAPI, ctx: ExtensionContext): void {
   // Releases before 0.3.0 kept the stash in session entries.
-  const legacy = hydrateState(ctx.sessionManager.getBranch());
+  const legacy = hydrateState(getDeferredBranch(ctx.sessionManager));
   if (legacy.length === 0) {
     updateStatus(ctx, loadDrafts(ctx.cwd));
     return;
