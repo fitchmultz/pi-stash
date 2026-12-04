@@ -300,7 +300,7 @@ nodeTest("stashes are scoped to the working directory", async () => {
   assert.deepEqual(storedDrafts(project), ["project draft"]);
 });
 
-nodeTest("drafts from a pre-0.3.0 session are imported once", async () => {
+nodeTest("drafts from a pre-0.3.0 session are imported once", async (t) => {
   const cwd = `/project/${randomUUID()}`;
   await seed(cwd, "project draft");
   const branch = [stashSnapshot("newer legacy", "project draft", "older legacy")];
@@ -310,7 +310,12 @@ nodeTest("drafts from a pre-0.3.0 session are imported once", async () => {
 
   const harness = createHarness(append);
   const context = createContext({ cwd, branchEntries: branch });
+  const getBranch = t.mock.method(context.ctx.sessionManager, "getBranch");
   await requiredEvent(harness, "session_start")({}, context.ctx);
+  assert.deepEqual(
+    getBranch.mock.calls.map((call) => call.arguments),
+    [[undefined, { images: "defer" }]],
+  );
   assert.deepEqual(storedDrafts(cwd), ["project draft", "newer legacy", "older legacy"]);
   assert.equal(
     context.notifications.at(-1)?.message,
