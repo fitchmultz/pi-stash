@@ -1,5 +1,7 @@
 # pi-stash
 
+> **Archived:** Active maintenance moved into [fitchmultz/pi-fitch-kit](https://github.com/fitchmultz/pi-fitch-kit). Existing npm releases remain published.
+
 Pi Stash is a [Pi](https://github.com/earendil-works/pi) extension that saves editor drafts. Use it to save a draft before you send another message.
 
 ![Pi Stash saves a draft before you send another message, then restores the draft to the editor.](.github/readme/draft-workflow.png)
