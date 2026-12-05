@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## 0.4.18 - 2026-12-05
+
+<!-- npm-release:unreleased:start -->
+<!-- npm-release:unreleased:end -->
+
+- docs: add archive notice pointing to active home (#83) ([4fcfe62](https://github.com/fitchmultz/pi-stash/commit/4fcfe6203c457f2fc86051ebb3cd8a2ec90f2e3e))
+
+### What's Changed
+
+- docs: add archive notice by @fitchmultz in https://github.com/fitchmultz/pi-stash/pull/83
+
+**Full Changelog**: https://github.com/fitchmultz/pi-stash/compare/v0.4.17...v0.4.18
+
 ## 0.4.17 - 2026-12-04
 
 <!-- npm-release:unreleased:start -->
